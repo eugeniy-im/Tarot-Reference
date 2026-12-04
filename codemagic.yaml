@@ -1,0 +1,22 @@
+workflows:
+  android-apk:
+    name: Tarot Reference - Android APK
+    max_build_duration: 60
+    instance_type: linux_x2
+    environment:
+      flutter: stable
+    scripts:
+      - name: Generate Android project files
+        script: flutter create --platforms=android .
+      - name: Get dependencies
+        script: flutter pub get
+      - name: Generate launcher icons
+        script: dart run flutter_launcher_icons
+      - name: Set Android app label
+        script: python3 -c "from pathlib import Path; p=Path('android/app/src/main/AndroidManifest.xml'); s=p.read_text(); p.write_text(s.replace('android:label=\"tarot_reference\"', 'android:label=\"Tarot Reference\"'))"
+      - name: Run tests
+        script: flutter test
+      - name: Build release APK
+        script: flutter build apk --release --dart-define=BUILD_DATE=$(date +%Y-%m-%d)
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
